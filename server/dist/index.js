@@ -1,0 +1,32 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+require("dotenv/config");
+const express_1 = __importDefault(require("express"));
+const cors_1 = __importDefault(require("cors"));
+const auth_1 = require("./routes/auth");
+const faculty_1 = require("./routes/faculty");
+const courses_1 = require("./routes/courses");
+const terms_1 = require("./routes/terms");
+const sections_1 = require("./routes/sections");
+const assignments_1 = require("./routes/assignments");
+const loads_1 = require("./routes/loads");
+const auth_2 = require("./middleware/auth");
+const app = (0, express_1.default)();
+app.use((0, cors_1.default)());
+app.use(express_1.default.json());
+app.get("/api/health", (_req, res) => res.json({ ok: true }));
+app.use("/api/auth", auth_1.authRouter);
+app.use("/api/faculty", auth_2.requireAuth, faculty_1.facultyRouter);
+app.use("/api/courses", auth_2.requireAuth, courses_1.coursesRouter);
+app.use("/api/terms", auth_2.requireAuth, terms_1.termsRouter);
+app.use("/api/sections", auth_2.requireAuth, sections_1.sectionsRouter);
+app.use("/api/assignments", auth_2.requireAuth, assignments_1.assignmentsRouter);
+app.use("/api/loads", auth_2.requireAuth, loads_1.loadsRouter);
+const port = Number(process.env.PORT) || 4000;
+const host = process.env.HOST || "127.0.0.1";
+app.listen(port, host, () => {
+    console.log(`FWL server listening on http://${host}:${port}`);
+});
